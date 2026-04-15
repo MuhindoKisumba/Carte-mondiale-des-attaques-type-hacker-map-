@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cyber Attack Map</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body>
+
+<div id="map" style="height:100vh;"></div>
+
+<script>
+var map = L.map('map').setView([0, 20], 2);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+function loadAttacks() {
+    fetch("http://localhost:5000/map")
+    .then(res => res.json())
+    .then(data => {
+
+        data.forEach(a => {
+
+            var color = a.score > 80 ? "red" :
+                        a.score > 50 ? "orange" : "green";
+
+            var line = L.polyline([a.from, a.to], {
+                color: color,
+                weight: 2
+            }).addTo(map);
+
+            var marker = L.circleMarker(a.from, {
+                radius: 5,
+                color: color
+            }).addTo(map);
+
+            marker.bindPopup("IP: " + a.ip + "<br>Score: " + a.score);
+        });
+    });
+}
+
+setInterval(loadAttacks, 5000);
+</script>
+
+</body>
+</html>
